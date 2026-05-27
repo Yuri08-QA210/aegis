@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AEGIS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:     #06100a;
+            --bg1:    #09140c;
+            --bg2:    #0c1a0f;
+            --border: #142018;
+            --border2:#1e3024;
+            --accent: #3dd68c;
+            --accent2:#2aaa6e;
+            --dim:    #1e3828;
+            --muted:  #3a5a48;
+            --text:   #b8d4c4;
+            --text2:  #6a9a7a;
+            --green:  #3dd68c;
+            --red:    #e05555;
+            --amber:  #e0a03e;
+            --blue:   #4e8dee;
+            --teal:   #2ec4b6;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'IBM Plex Mono', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        body::before {
+            content:''; position:fixed; inset:0;
+            background-image:
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 56px 56px;
+            opacity: 0.4; pointer-events:none; z-index:0;
+        }
+        body::after {
+            content:''; position:fixed; inset:0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(30,160,90,0.07) 0%, transparent 60%);
+            pointer-events:none; z-index:0;
+        }
+        .wrap {
+            position:relative; z-index:1;
+            max-width:860px; margin:0 auto;
+            padding: 60px 24px 80px;
+        }
+
+        /* HEADER */
+        .hdr {
+            display:flex; align-items:flex-start; justify-content:space-between;
+            margin-bottom:56px; padding-bottom:28px;
+            border-bottom:1px solid var(--border2);
+        }
+        .logo { font-size:2rem; font-weight:600; letter-spacing:0.2em; color:#fff; }
+        .logo span { color: var(--accent); }
+        .tagline {
+            font-family:'IBM Plex Sans',sans-serif;
+            font-size:0.76rem; color:var(--muted);
+            margin-top:6px; letter-spacing:0.06em;
+        }
+        .live-badge {
+            display:inline-flex; align-items:center; gap:6px;
+            background:#071a0e; border:1px solid #0f3a20;
+            color:var(--green); font-size:0.67rem;
+            letter-spacing:0.12em; padding:5px 14px; border-radius:4px;
+        }
+        .live-badge::before {
+            content:'●'; font-size:0.48rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.25} }
+
+        /* STATUS */
+        .status-bar { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:28px; }
+        .stat { background:var(--bg1); border:1px solid var(--border); border-radius:6px; padding:16px 20px; }
+        .stat-label { font-size:0.63rem; color:var(--muted); letter-spacing:0.12em; text-transform:uppercase; margin-bottom:8px; }
+        .stat-value { font-size:1.2rem; font-weight:500; color:#fff; }
+        .stat-value.green { color:var(--green); }
+        .stat-value.amber { color:var(--amber); }
+        .stat-value.teal  { color:var(--teal);  }
+
+        /* CARD */
+        .card { background:var(--bg1); border:1px solid var(--border); border-radius:8px; margin-bottom:14px; overflow:hidden; }
+        .card-head {
+            display:flex; align-items:center; gap:10px;
+            padding:13px 20px; border-bottom:1px solid var(--border);
+            background:var(--bg2);
+        }
+        .dot-g {
+            width:6px; height:6px; border-radius:50%;
+            background:var(--accent); box-shadow:0 0 8px var(--accent); flex-shrink:0;
+        }
+        .card-title { font-size:0.7rem; letter-spacing:0.16em; color:var(--text2); text-transform:uppercase; }
+
+        /* NOTICE — highlight */
+        .notice-hl {
+            background:#08180e; border:1px solid #1a4028;
+            border-left:3px solid var(--accent);
+            border-radius:0 6px 6px 0; padding:16px 20px; margin-bottom:14px;
+        }
+        .notice-hl-title { font-size:0.63rem; letter-spacing:0.15em; color:var(--accent); margin-bottom:8px; }
+        .notice-hl p {
+            font-family:'IBM Plex Sans',sans-serif;
+            font-size:0.75rem; color:var(--text2); line-height:1.7;
+        }
+
+        /* ENDPOINTS */
+        .ep { display:flex; align-items:flex-start; gap:14px; padding:14px 20px; border-bottom:1px solid var(--border); }
+        .ep:last-child { border-bottom:none; }
+        .method { font-size:0.6rem; font-weight:600; letter-spacing:0.07em; padding:3px 8px; border-radius:3px; flex-shrink:0; margin-top:2px; }
+        .method.get  { background:#071a0e; color:#3dd68c; border:1px solid #0f3a20; }
+        .method.post { background:#1a1000; color:#d4903e; border:1px solid #3d2800; }
+        .ep-path { font-size:0.8rem; color:#e0f0e8; margin-bottom:4px; }
+        .ep-desc { font-family:'IBM Plex Sans',sans-serif; font-size:0.74rem; color:var(--muted); line-height:1.5; }
+        .ep-meta { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+        .tag { font-size:0.6rem; padding:2px 8px; border-radius:3px; background:var(--bg2); border:1px solid var(--border2); color:var(--dim); letter-spacing:0.04em; }
+        .tag.hl { color:var(--text2); border-color:var(--muted); }
+
+        /* FORM */
+        .qform { display:grid; gap:12px; }
+        .field label { display:block; font-size:0.63rem; color:var(--muted); letter-spacing:0.1em; margin-bottom:6px; }
+        .field input {
+            width:100%; background:#04100a; border:1px solid var(--border2);
+            border-radius:4px; color:var(--text);
+            font-family:'IBM Plex Mono',monospace; font-size:0.72rem;
+            padding:9px 12px; outline:none; transition:border-color 0.15s;
+        }
+        .field input:focus { border-color:var(--accent); }
+        .qform-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+        .btn {
+            font-family:'IBM Plex Mono',monospace; font-size:0.67rem;
+            letter-spacing:0.08em; background:transparent;
+            border:1px solid var(--border2); color:var(--text2);
+            padding:8px 18px; border-radius:4px; cursor:pointer; transition:all 0.15s;
+        }
+        .btn:hover { border-color:var(--accent); color:var(--accent); }
+        .btn.primary { background:var(--accent2); border-color:var(--accent); color:#000; font-weight:600; }
+        .btn.primary:hover { background:var(--accent); }
+        .result-box {
+            background:#030e08; border:1px solid var(--border);
+            border-radius:4px; padding:12px 14px;
+            font-size:0.72rem; color:var(--green);
+            min-height:44px; display:none; white-space:pre-wrap; word-break:break-all;
+        }
+        .result-box.show { display:block; }
+        .result-box.err  { color:var(--red); }
+
+        /* TERMINAL */
+        .term { background:#030e06; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+        .term-bar { background:var(--bg2); padding:8px 14px; display:flex; align-items:center; gap:6px; border-bottom:1px solid var(--border); }
+        .tdot { width:10px; height:10px; border-radius:50%; }
+        .tdot.r{background:#e05555} .tdot.y{background:#e0a03e} .tdot.g{background:#3dd68c}
+        .term-lbl { font-size:0.63rem; color:var(--muted); letter-spacing:0.1em; margin-left:8px; }
+        .term-body { padding:18px 20px; font-size:0.74rem; line-height:2.1; max-height:240px; overflow-y:auto; }
+        .term-body::-webkit-scrollbar{width:4px}
+        .term-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+        .tp { color:var(--accent); }
+        .to { color:var(--muted); }
+        .to.ok { color:var(--green); }
+        .tl { display:flex; gap:8px; }
+
+        /* FOOTER */
+        .footer { margin-top:60px; padding-top:24px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+        .footer-l { font-size:0.63rem; color:var(--dim); letter-spacing:0.08em; }
+        .footer-r { font-size:0.6rem; color:var(--dim); }
+    </style>
+</head>
+<body>
+<div class="wrap">
+
+    <!-- HEADER -->
+    <div class="hdr">
+        <div>
+            <div class="logo">AE<span>GIS</span></div>
+            <div class="tagline">Diffie-Hellman Key Exchange Service · v3.0.1</div>
+        </div>
+        <div class="live-badge">LIVE</div>
+    </div>
+
+    <!-- STATUS -->
+    <div class="status-bar">
+        <div class="stat">
+            <div class="stat-label">Service Status</div>
+            <div class="stat-value green" id="srv-status">ONLINE</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Protocol</div>
+            <div class="stat-value teal">DH / CTR</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">Prime Size</div>
+            <div class="stat-value amber">512 bits</div>
+        </div>
+    </div>
+
+    <!-- PRIME NOTE -->
+    <div class="notice-hl">
+        <div class="notice-hl-title">PRIME GENERATION</div>
+        <p>Our proprietary prime generation algorithm produces cryptographically strong primes through a novel construction method. Generated primes have specific structural properties that resist common attacks while maintaining efficient computation.</p>
+    </div>
+
+    <!-- API REFERENCE -->
+    <div class="card">
+        <div class="card-head">
+            <div class="dot-g"></div>
+            <div class="card-title">API Reference</div>
+        </div>
+        <div style="padding:0 20px;">
+            <div class="ep">
+                <span class="method get">GET</span>
+                <div>
+                    <div class="ep-path">/api/info</div>
+                    <div class="ep-desc">Challenge parameters and runtime configuration</div>
+                </div>
+            </div>
+            <div class="ep">
+                <span class="method get">GET</span>
+                <div>
+                    <div class="ep-path">/api/params</div>
+                    <div class="ep-desc">DH parameters — prime p, generator g, server public key</div>
+                </div>
+            </div>
+            <div class="ep">
+                <span class="method post">POST</span>
+                <div>
+                    <div class="ep-path">/api/exchange</div>
+                    <div class="ep-desc">Perform a DH key exchange and receive the encrypted flag</div>
+                    <div class="ep-meta">
+                        <span class="tag hl">body: {"client_public_key": &lt;int&gt;}</span>
+                        <span class="tag">returns: iv · ciphertext · server_public_key</span>
+                    </div>
+                </div>
+            </div>
+            <div class="ep">
+                <span class="method post">POST</span>
+                <div>
+                    <div class="ep-path">/api/verify</div>
+                    <div class="ep-desc">Submit a recovered flag for verification</div>
+                    <div class="ep-meta">
+                        <span class="tag hl">body: {"flag": "QA{...}"}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KEY EXCHANGE FORM -->
+    <div class="card">
+        <div class="card-head">
+            <div class="dot-g"></div>
+            <div class="card-title">Key Exchange</div>
+        </div>
+        <div style="padding:20px;">
+            <div class="qform">
+                <div class="field">
+                    <label>CLIENT PUBLIC KEY (integer)</label>
+                    <input id="cpk" type="text" placeholder="e.g. 123456789">
+                </div>
+                <div class="qform-actions">
+                    <button class="btn primary" onclick="doExchange()">→ Exchange</button>
+                    <button class="btn" onclick="clearResult('ex-result')">Clear</button>
+                </div>
+                <div class="result-box" id="ex-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VERIFY FORM -->
+    <div class="card">
+        <div class="card-head">
+            <div class="dot-g"></div>
+            <div class="card-title">Flag Verification</div>
+        </div>
+        <div style="padding:20px;">
+            <div class="qform">
+                <div class="field">
+                    <label>FLAG</label>
+                    <input id="flag-inp" type="text" placeholder="QA{...}">
+                </div>
+                <div class="qform-actions">
+                    <button class="btn primary" onclick="doVerify()">→ Verify</button>
+                    <button class="btn" onclick="clearResult('vf-result')">Clear</button>
+                </div>
+                <div class="result-box" id="vf-result"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TERMINAL -->
+    <div class="card">
+        <div class="card-head">
+            <div class="dot-g"></div>
+            <div class="card-title">Sample Interaction</div>
+        </div>
+        <div style="padding:0">
+            <div class="term">
+                <div class="term-bar">
+                    <div class="tdot r"></div><div class="tdot y"></div><div class="tdot g"></div>
+                    <span class="term-lbl">bash</span>
+                </div>
+                <div class="term-body">
+                    <div class="tl"><span class="tp">$</span><span>curl /api/params</span></div>
+                    <div class="tl"><span class="to ok">{"p":7863...8237,"g":5,"server_public_key":2934...6128,"bits":512}</span></div>
+                    <br>
+                    <div class="tl"><span class="tp">$</span><span>curl -X POST /api/exchange \</span></div>
+                    <div class="tl"><span class="tp"> </span><span>&nbsp;-d '{"client_public_key":123456789}'</span></div>
+                    <div class="tl"><span class="to ok">{"iv":"a3f2b1...","ciphertext":"7e2a4c...","server_public_key":2934...}</span></div>
+                    <br>
+                    <div class="tl"><span class="tp">$</span><span>curl -X POST /api/verify \</span></div>
+                    <div class="tl"><span class="tp"> </span><span>&nbsp;-d '{"flag":"QA{...}"}'</span></div>
+                    <div class="tl"><span class="to ok">{"correct":true}</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-l">AEGIS · KEY EXCHANGE SERVICE</div>
+        <div class="footer-r" id="ts"></div>
+    </div>
+</div>
+
+<script>
+function ts(){ document.getElementById('ts').textContent = new Date().toISOString().replace('T',' ').slice(0,19)+' UTC'; }
+ts(); setInterval(ts,1000);
+
+function clearResult(id){ const el=document.getElementById(id); el.className='result-box'; el.textContent=''; }
+function showResult(id, text, isErr){
+    const el=document.getElementById(id);
+    el.className='result-box show'+(isErr?' err':'');
+    el.textContent=text;
+}
+
+async function doExchange(){
+    const raw = document.getElementById('cpk').value.trim();
+    if(!raw){ showResult('ex-result','error: client_public_key is required',true); return; }
+    const cpk = parseInt(raw);
+    if(isNaN(cpk)){ showResult('ex-result','error: must be an integer',true); return; }
+    showResult('ex-result','sending...',false);
+    try {
+        const r = await fetch('/api/exchange',{
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({client_public_key: cpk})
+        });
+        const d = await r.json();
+        showResult('ex-result', JSON.stringify(d,null,2), !!d.error);
+    } catch(e){ showResult('ex-result','error: '+e.message,true); }
+}
+
+async function doVerify(){
+    const flag = document.getElementById('flag-inp').value.trim();
+    if(!flag){ showResult('vf-result','error: flag is required',true); return; }
+    showResult('vf-result','verifying...',false);
+    try {
+        const r = await fetch('/api/verify',{
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({flag})
+        });
+        const d = await r.json();
+        showResult('vf-result', JSON.stringify(d,null,2), !!d.error);
+    } catch(e){ showResult('vf-result','error: '+e.message,true); }
+}
+
+fetch('/api/info').catch(()=>{
+    document.getElementById('srv-status').textContent='OFFLINE';
+    document.getElementById('srv-status').style.color='var(--red)';
+});
+</script>
+</body>
+</html>

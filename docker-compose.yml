@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  aegis:
+    build: .
+    ports:
+      - "10002:10002"
+    environment:
+      - FLAG=QA{r3d4ct3d}
+      - MAX_EXCHANGES=100
+      - PORT=10002
+    restart: unless-stopped
